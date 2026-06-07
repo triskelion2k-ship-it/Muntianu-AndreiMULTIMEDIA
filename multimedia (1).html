@@ -1,0 +1,2158 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Libertatea de sub Stele</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ─────────────────────────────────────────
+       RESET & TOKENS
+    ──────────────────────────────────────────*/
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --forest:      #07201A;
+      --forest-mid:  #0D3025;
+      --forest-lift: #143B2C;
+      --amber:       #C5783A;
+      --amber-warm:  #D98E4D;
+      --cream:       #EDE8D9;
+      --cream-light: #F5F2E8;
+      --sage:        #6B8E7A;
+      --sage-dim:    #4A6657;
+      --night:       #040F0C;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'DM Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--night);
+      color: var(--cream);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--night); }
+    ::-webkit-scrollbar-thumb { background: var(--amber); border-radius: 10px; }
+
+    /* ─────────────────────────────────────────
+       NOISE OVERLAY
+    ──────────────────────────────────────────*/
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─────────────────────────────────────────
+       PAGE LOADER
+    ──────────────────────────────────────────*/
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--night);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+
+    .loader-title {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: var(--cream);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+    }
+    .loader-title em { color: var(--amber); font-style: italic; }
+
+    .loader-bar {
+      width: 180px;
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .loader-bar::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      animation: loadBar 1.4s ease infinite;
+    }
+    @keyframes loadBar { to { left: 200%; } }
+
+    /* ─────────────────────────────────────────
+       NAVIGATION
+    ──────────────────────────────────────────*/
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 500;
+      transition: background 0.5s ease, padding 0.4s ease, border-color 0.5s ease;
+      border-bottom: 1px solid transparent;
+    }
+    nav.scrolled {
+      background: rgba(7, 32, 26, 0.97);
+      backdrop-filter: blur(16px);
+      padding: 14px 5%;
+      border-color: rgba(197, 120, 58, 0.15);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .logo em { color: var(--amber); font-style: normal; }
+
+    /* Scroll progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--amber), var(--amber-warm));
+      z-index: 501;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 32px;
+      align-items: center;
+    }
+    .nav-links a {
+      color: rgba(237,232,217,0.65);
+      text-decoration: none;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--amber);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--amber); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: var(--amber) !important;
+      padding: 7px 18px;
+      border-radius: 2px;
+      transition: background 0.3s, color 0.3s !important;
+    }
+    .nav-cta:hover { background: var(--amber) !important; color: var(--night) !important; }
+    .nav-cta::after { display: none !important; }
+
+    /* ─────────────────────────────────────────
+       HERO SECTION
+    ──────────────────────────────────────────*/
+    #home {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, #0E3524 0%, var(--night) 70%);
+    }
+
+    /* Stars canvas */
+    #stars-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* Forest silhouette */
+    .hero-silhouette {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 35%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cpath fill='%23040f0c' d='M0,220 L0,140 L40,100 L80,140 L100,80 L130,130 L160,60 L190,110 L220,40 L250,100 L280,30 L310,90 L340,20 L370,80 L400,50 L430,100 L460,35 L490,95 L520,25 L550,85 L580,15 L610,75 L640,45 L670,100 L700,30 L730,90 L760,20 L790,80 L820,50 L850,110 L880,40 L910,100 L940,25 L970,85 L1000,55 L1030,115 L1060,45 L1090,105 L1120,35 L1150,95 L1180,65 L1210,120 L1240,55 L1270,105 L1300,40 L1330,95 L1360,70 L1400,130 L1440,80 L1440,220 Z'/%3E%3C/svg%3E") bottom/cover no-repeat;
+      pointer-events: none;
+    }
+
+    /* Gradient vignette */
+    #home::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 30%, rgba(4,15,12,0.5) 100%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 5%;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.5s forwards;
+    }
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      display: block;
+      height: 1px;
+      width: 40px;
+      background: var(--amber);
+      opacity: 0.5;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 8vw, 8rem);
+      font-weight: 300;
+      line-height: 1.05;
+      color: var(--cream);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.7s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--amber-warm);
+      display: block;
+      font-weight: 300;
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      font-weight: 300;
+      color: rgba(237,232,217,0.55);
+      letter-spacing: 1px;
+      max-width: 480px;
+      margin: 0 auto 44px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.95s forwards;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 1.4s forwards;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(237,232,217,0.4);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(180deg, var(--amber), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    /* Chapter indicator dots */
+    .chapter-nav {
+      position: fixed;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 400;
+    }
+    .chapter-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(237,232,217,0.2);
+      border: 1px solid rgba(197,120,58,0.4);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .chapter-dot.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      transform: scale(1.5);
+    }
+    .chapter-dot::before {
+      content: attr(data-label);
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--amber);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .chapter-dot:hover::before { opacity: 1; }
+
+    /* ─────────────────────────────────────────
+       REVEAL ANIMATION
+    ──────────────────────────────────────────*/
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.15s; }
+    .reveal-delay-2 { transition-delay: 0.3s; }
+    .reveal-delay-3 { transition-delay: 0.45s; }
+
+    /* ─────────────────────────────────────────
+       SECTION BASE
+    ──────────────────────────────────────────*/
+    .section-wrap {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      z-index: 450;
+    }
+
+    /* Grid containers must fill the flex parent */
+    .adapost-grid,
+    .cafea-grid,
+    .foc-grid,
+    .detox-grid,
+    .eco-grid {
+      width: 100%;
+    }
+
+    /* Dividers */
+    .section-divider {
+      display: block;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(197,120,58,0.3), transparent);
+    }
+
+    /* Chapter number watermark */
+    .chapter-watermark {
+      position: absolute;
+      right: 5%;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-display);
+      font-size: 20vw;
+      font-weight: 700;
+      color: rgba(255,255,255,0.02);
+      pointer-events: none;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* ─────────────────────────────────────────
+       TAGS / LABELS
+    ──────────────────────────────────────────*/
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 20px;
+    }
+    .tag::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 1px;
+      background: var(--amber);
+    }
+
+    /* ─────────────────────────────────────────
+       SECTION 1: ADAPOST — light bg editorial
+    ──────────────────────────────────────────*/
+    #adapost {
+      background: var(--cream-light);
+      padding: 0;
+    }
+
+    .adapost-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100svh;
+      width: 100%;
+    }
+
+    .adapost-text {
+      padding: 100px 7% 80px 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .adapost-text .tag { color: var(--amber); }
+
+    .s-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 4.5vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--forest);
+      margin-bottom: 24px;
+    }
+
+    .s-title-light {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 4.5vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--cream);
+      margin-bottom: 24px;
+    }
+
+    .para-dark {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #4A5E55;
+      margin-bottom: 18px;
+      font-weight: 300;
+    }
+    .para-light {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: rgba(237,232,217,0.72);
+      margin-bottom: 18px;
+      font-weight: 300;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 28px 0 36px;
+    }
+    .feature-list li {
+      display: grid;
+      grid-template-columns: 3px minmax(0, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: start;
+    }
+    .feature-list li::before {
+      content: '';
+      display: block;
+      width: 3px;
+      height: 100%;
+      background: var(--amber);
+      margin-top: 5px;
+      border-radius: 2px;
+    }
+    .feature-list .fi-body {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #4A5E55;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+}
+
+.adapost-text,
+.cafea-text,
+.foc-text,
+.detox-text,
+.eco-text {
+  min-width: 0;
+}
+
+    .feature-list-light li::before { background: var(--amber); }
+    .feature-list-light .fi-body { color: rgba(237,232,217,0.72); }
+    .feature-list-light .fi-body strong { color: var(--cream); }
+
+    .adapost-image {
+      position: relative;
+      overflow: hidden;
+    }
+    .adapost-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.8s ease;
+    }
+    .adapost-image:hover img { transform: scale(1.03); }
+
+    /* Overlay tint on image */
+    .adapost-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(245,242,232,0.3) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    /* ─────────────────────────────────────────
+       SECTION 2: CAFEA — full-width cinematic
+    ──────────────────────────────────────────*/
+    #gustul-salbaticiei {
+      background: var(--cream);
+      padding: 0;
+      min-height: 100svh;
+    }
+
+    .cafea-grid {
+      display: grid;
+      grid-template-columns: 55% 45%;
+      min-height: 100svh;
+    }
+
+    .cafea-image {
+      position: relative;
+      overflow: hidden;
+    }
+    .cafea-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.85) contrast(1.05);
+    }
+    .cafea-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent 70%, rgba(240,234,214,0.85) 100%);
+    }
+
+    .cafea-text {
+      padding: 100px 8% 80px 6%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Large decorative quote */
+    .pull-quote {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2vw, 1.7rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--forest);
+      line-height: 1.5;
+      padding: 24px 0 24px 24px;
+      border-left: 2px solid var(--amber);
+      margin: 28px 0;
+      background: rgba(197,120,58,0.04);
+    }
+
+    /* ─────────────────────────────────────────
+       SECTION 3: FOC DE TABARA — dark, immersive
+    ──────────────────────────────────────────*/
+    #focul-de-tabara {
+      background: var(--forest);
+      min-height: 100svh;
+      padding: 0;
+      position: relative;
+    }
+
+    .foc-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 65% 50%, rgba(197,90,20,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 30% 40% at 70% 55%, rgba(217,142,77,0.07) 0%, transparent 50%);
+    }
+
+    .foc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100svh;
+      position: relative;
+      z-index: 1;
+    }
+
+    .foc-text {
+      padding: 100px 6% 80px 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .foc-image {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 8% 80px 4%;
+    }
+
+    .circle-frame {
+      width: min(420px, 38vw);
+      height: min(420px, 38vw);
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid rgba(197,120,58,0.4);
+      box-shadow:
+        0 0 0 12px rgba(197,120,58,0.06),
+        0 0 0 24px rgba(197,120,58,0.03),
+        0 40px 80px rgba(0,0,0,0.5);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .circle-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.1);
+    }
+
+    /* Ember particle overlay on the circle */
+    .circle-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 50% 80%, rgba(180,60,10,0.2), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ─────────────────────────────────────────
+       SECTION 4: DETOX DIGITAL
+    ──────────────────────────────────────────*/
+    #detox-digital {
+      background: var(--forest-mid);
+      min-height: 100svh;
+      padding: 0;
+      position: relative;
+    }
+
+    .detox-grid {
+      display: grid;
+      grid-template-columns: 45% 55%;
+      min-height: 100svh;
+    }
+
+    .detox-image {
+      position: relative;
+      overflow: hidden;
+    }
+    .detox-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.7) brightness(0.85);
+    }
+    .detox-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent 60%, var(--forest-mid) 100%);
+    }
+
+    .detox-text {
+      padding: 100px 8% 80px 6%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin: 36px 0;
+    }
+    .stat-block {
+      padding: 20px;
+      border: 1px solid rgba(197,120,58,0.2);
+      border-radius: 4px;
+      background: rgba(197,120,58,0.04);
+    }
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      font-weight: 300;
+      color: var(--amber);
+      line-height: 1;
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(237,232,217,0.45);
+      display: block;
+      margin-top: 6px;
+    }
+
+    /* ─────────────────────────────────────────
+       SECTION 5: AMPRENTA ZERO
+    ──────────────────────────────────────────*/
+    #amprenta-zero {
+      background: var(--cream-light);
+      min-height: 100svh;
+      padding: 0;
+    }
+
+    .eco-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100svh;
+    }
+
+    .eco-text {
+      padding: 100px 6% 80px 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eco-image {
+      position: relative;
+      overflow: hidden;
+    }
+    .eco-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .eco-image::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(245,242,232,0.5) 0%, transparent 40%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Leave no trace badge */
+    .lnt-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 24px;
+      border: 1px solid rgba(107,142,122,0.35);
+      border-radius: 4px;
+      background: rgba(107,142,122,0.06);
+      margin-bottom: 32px;
+      gap: 4px;
+    }
+    .lnt-badge strong {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--forest);
+      font-style: italic;
+    }
+    .lnt-badge span {
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--sage);
+    }
+
+    /* ─────────────────────────────────────────
+       BUTTONS
+    ──────────────────────────────────────────*/
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 28px;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(197,120,58,0.3);
+    }
+    .btn-amber:hover {
+      background: var(--amber-warm);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(197,120,58,0.45);
+    }
+    .btn-amber:active { transform: translateY(0); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--amber);
+      border: 1px solid var(--amber);
+    }
+    .btn-outline:hover {
+      background: var(--amber);
+      color: var(--night);
+    }
+
+    .btn svg {
+      transition: transform 0.3s ease;
+    }
+    .btn:hover svg { transform: translateX(3px); }
+
+    /* ─────────────────────────────────────────
+       MODALS
+    ──────────────────────────────────────────*/
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4,15,12,0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--cream-light);
+      max-width: 580px;
+      width: 92%;
+      border-radius: 6px;
+      overflow: hidden;
+      transform: scale(0.94) translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+    }
+    .modal-overlay.active .modal { transform: scale(1) translateY(0); }
+
+    .modal-header {
+      background: var(--forest);
+      padding: 28px 32px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .modal-header-text { flex: 1; }
+    .modal-header .tag { margin-bottom: 8px; }
+    .modal-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: var(--cream);
+      line-height: 1.2;
+    }
+
+    .close-modal {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: var(--cream);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+      margin-left: 16px;
+    }
+    .close-modal:hover { background: rgba(255,255,255,0.2); }
+
+    .modal-body { padding: 32px; }
+
+    .modal-step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+    }
+    .modal-step:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .step-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--amber);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-content strong {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--forest);
+      margin-bottom: 5px;
+    }
+    .step-content p {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #5A7066;
+    }
+
+    /* ─────────────────────────────────────────
+       QUIZ SECTION
+    ──────────────────────────────────────────*/
+    #quiz-section {
+      background: var(--night);
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 5% 80px;
+      position: relative;
+      z-index: 450;
+    }
+
+    #quiz-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(13,48,37,0.7) 0%, transparent 70%);
+    }
+
+    .quiz-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      width: 100%;
+    }
+
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .quiz-container {
+      background: var(--forest-lift);
+      border: 1px solid rgba(197,120,58,0.15);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* Progress */
+    .quiz-progress {
+      height: 3px;
+      background: rgba(255,255,255,0.07);
+      position: relative;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--amber), var(--amber-warm));
+      transition: width 0.5s ease;
+    }
+
+    .quiz-inner { padding: 40px 44px; }
+
+    .quiz-step {
+      display: none;
+    }
+    .quiz-step.active { display: block; }
+
+    .q-num {
+      font-size: 0.68rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 12px;
+    }
+
+    .q-text {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: var(--cream);
+      line-height: 1.35;
+      margin-bottom: 28px;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 12px; }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: rgba(237,232,217,0.75);
+      font-size: 0.95rem;
+    }
+    .option-label:hover {
+      border-color: rgba(197,120,58,0.4);
+      background: rgba(197,120,58,0.06);
+      color: var(--cream);
+    }
+    .option-label input { display: none; }
+
+    .option-indicator {
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgba(197,120,58,0.4);
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 0.7rem;
+      color: transparent;
+    }
+
+    .option-label:has(input:checked) {
+      border-color: var(--amber);
+      background: rgba(197,120,58,0.1);
+      color: var(--cream);
+    }
+    .option-label:has(input:checked) .option-indicator {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    /* Correct/incorrect states */
+    .option-label.correct {
+      border-color: #5a9e6f;
+      background: rgba(90,158,111,0.1);
+    }
+    .option-label.correct .option-indicator { background: #5a9e6f; border-color: #5a9e6f; color: #fff; }
+    .option-label.wrong {
+      border-color: #b05a5a;
+      background: rgba(176,90,90,0.1);
+    }
+    .option-label.wrong .option-indicator { background: #b05a5a; border-color: #b05a5a; color: #fff; }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+    }
+    .q-counter {
+      font-size: 0.75rem;
+      color: rgba(237,232,217,0.3);
+      letter-spacing: 2px;
+    }
+
+    /* Result screen */
+    .quiz-result {
+      text-align: center;
+      padding: 20px 0;
+      display: none;
+    }
+    .result-score {
+      font-family: var(--font-display);
+      font-size: 5rem;
+      font-weight: 300;
+      color: var(--amber);
+      line-height: 1;
+      display: block;
+    }
+    .result-label {
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(237,232,217,0.4);
+      margin: 8px 0 24px;
+    }
+    .result-msg {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      color: var(--cream);
+      margin-bottom: 12px;
+    }
+    .result-sub {
+      font-size: 0.95rem;
+      color: rgba(237,232,217,0.55);
+      margin-bottom: 32px;
+    }
+
+    /* ─────────────────────────────────────────
+       AUDIO PLAYER
+    ──────────────────────────────────────────*/
+    .audio-dock {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(7,32,26,0.95);
+      border: 1px solid rgba(197,120,58,0.25);
+      backdrop-filter: blur(20px);
+      padding: 10px 16px 10px 12px;
+      border-radius: 40px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transition: all 0.3s ease;
+    }
+    .audio-dock:hover {
+      border-color: rgba(197,120,58,0.5);
+    }
+
+    .audio-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .audio-icon:hover { background: var(--amber-warm); }
+    .audio-icon svg { width: 14px; height: 14px; fill: #fff; }
+
+    .audio-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .audio-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+    .audio-sub {
+      font-size: 0.62rem;
+      color: rgba(237,232,217,0.35);
+      letter-spacing: 1px;
+    }
+
+    .audio-waveform {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 20px;
+    }
+    .wave-bar {
+      width: 2px;
+      border-radius: 2px;
+      background: var(--amber);
+      opacity: 0.4;
+      transform-origin: bottom;
+      transition: height 0.2s ease;
+    }
+    .audio-playing .wave-bar { opacity: 0.85; }
+
+    /* wave animation when playing */
+    @keyframes wave1 { 0%,100%{height:4px} 50%{height:16px} }
+    @keyframes wave2 { 0%,100%{height:8px} 50%{height:4px} }
+    @keyframes wave3 { 0%,100%{height:12px} 50%{height:4px} }
+    @keyframes wave4 { 0%,100%{height:6px} 50%{height:14px} }
+    @keyframes wave5 { 0%,100%{height:10px} 50%{height:4px} }
+
+    .audio-playing .wave-bar:nth-child(1) { animation: wave1 0.9s ease infinite; }
+    .audio-playing .wave-bar:nth-child(2) { animation: wave2 0.8s ease infinite 0.1s; }
+    .audio-playing .wave-bar:nth-child(3) { animation: wave3 1s ease infinite 0.05s; }
+    .audio-playing .wave-bar:nth-child(4) { animation: wave4 0.85s ease infinite 0.15s; }
+    .audio-playing .wave-bar:nth-child(5) { animation: wave5 0.95s ease infinite 0.2s; }
+
+    .wave-bar:nth-child(1) { height: 4px; }
+    .wave-bar:nth-child(2) { height: 8px; }
+    .wave-bar:nth-child(3) { height: 12px; }
+    .wave-bar:nth-child(4) { height: 6px; }
+    .wave-bar:nth-child(5) { height: 10px; }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ──────────────────────────────────────────*/
+    footer {
+      background: var(--night);
+      border-top: 1px solid rgba(197,120,58,0.1);
+      padding: 48px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--cream);
+      font-style: italic;
+    }
+    .footer-copy {
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      color: rgba(237,232,217,0.2);
+      text-transform: uppercase;
+    }
+
+    /* ─────────────────────────────────────────
+       KEYFRAMES
+    ──────────────────────────────────────────*/
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ──────────────────────────────────────────*/
+    @media (max-width: 900px) {
+      .adapost-grid,
+      .cafea-grid,
+      .foc-grid,
+      .detox-grid,
+      .eco-grid { grid-template-columns: 1fr; }
+
+      .cafea-grid { grid-template-columns: 1fr; }
+      .cafea-image { height: 55vw; min-height: 300px; }
+      .cafea-image::after { display: none; }
+
+      .adapost-image,
+      .detox-image { height: 60vw; min-height: 280px; }
+
+      .foc-image { padding: 40px 8%; }
+      .circle-frame { width: 260px; height: 260px; }
+
+      .eco-image { height: 60vw; min-height: 280px; }
+
+      .chapter-nav { display: none; }
+
+      .nav-links { display: none; }
+
+      .chapter-watermark { display: none; }
+
+      .quiz-inner { padding: 28px 20px; }
+
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Page Loader -->
+<div id="loader">
+  <div class="loader-title">Libertatea de sub <em>Stele</em></div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- Scroll Progress Bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <div class="logo">CAMPING<em>·</em>AI</div>
+  <ul class="nav-links">
+    <li><a href="#home">Acasă</a></li>
+    <li><a href="#adapost">Cort</a></li>
+    <li><a href="#gustul-salbaticiei">Cafea</a></li>
+    <li><a href="#focul-de-tabara">Foc</a></li>
+    <li><a href="#detox-digital">Detox</a></li>
+    <li><a href="#amprenta-zero">Eco</a></li>
+    <li><a href="#quiz-section" class="nav-cta">Quiz</a></li>
+  </ul>
+</nav>
+
+<!-- Chapter dots -->
+<nav class="chapter-nav" aria-hidden="true">
+  <div class="chapter-dot active" data-target="home" data-label="Acasă"></div>
+  <div class="chapter-dot" data-target="adapost" data-label="Cort"></div>
+  <div class="chapter-dot" data-target="gustul-salbaticiei" data-label="Cafea"></div>
+  <div class="chapter-dot" data-target="focul-de-tabara" data-label="Foc"></div>
+  <div class="chapter-dot" data-target="detox-digital" data-label="Detox"></div>
+  <div class="chapter-dot" data-target="amprenta-zero" data-label="Eco"></div>
+  <div class="chapter-dot" data-target="quiz-section" data-label="Quiz"></div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="home">
+  <canvas id="stars-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Proiect Multimedia</div>
+    <h1 class="hero-title">
+      Libertatea<br>de sub
+      <em>Stele</em>
+    </h1>
+    <p class="hero-sub">Sinergia dintre Simplitate, Foc de Tabără și Natură neîmblânzită</p>
+  </div>
+  <div class="hero-scroll">
+    <span>Explorează</span>
+    <div class="scroll-line"></div>
+  </div>
+  <div class="hero-silhouette"></div>
+</section>
+
+<!-- ═══════════════ ADAPOST ═══════════════ -->
+<span class="section-divider"></span>
+<section id="adapost" class="section-wrap">
+  <div class="chapter-watermark">01</div>
+  <div class="adapost-grid">
+    <div class="adapost-text">
+      <div class="tag reveal">Setul 1 — Spațiul Fizic</div>
+      <h2 class="s-title reveal reveal-delay-1">Ritualul<br>Adăpostului</h2>
+      <p class="para-dark reveal reveal-delay-2">
+        Aranjarea cortului în pădure stabilește granița fină dintre confortul personal și măreția naturii. Un ritual simplu care transformă un loc necunoscut în casă.
+      </p>
+      <ul class="feature-list reveal reveal-delay-3">
+        <li>
+          <div class="fi-body">
+            <strong>Alegerea Locului</strong>
+            Identificarea unui teren plat, ferit de vânt, sub protecția pinilor bătrâni stabilește fundația unei nopți liniștite.
+          </div>
+        </li>
+        <li>
+          <div class="fi-body">
+            <strong>Simplitatea Cortului</strong>
+            Un spațiu strâns de 2 metri pătrați care îți oferă strictul necesar și te izolează blând de zgomotul lumii urbane.
+          </div>
+        </li>
+        <li>
+          <div class="fi-body">
+            <strong>Trezirea în Natură</strong>
+            Roua proaspătă și lumina blândă ce pătrunde printre crengi oferă un nivel uriaș de energie de la prima oră.
+          </div>
+        </li>
+      </ul>
+      <div class="reveal">
+        <button class="btn btn-amber" onclick="openModal('modal-cort')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Cum montezi un cort
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="adapost-image reveal">
+      <img
+        src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80"
+        alt="Cort în pădure la amurg"
+        loading="lazy"
+      >
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CAFEA ═══════════════ -->
+<span class="section-divider"></span>
+<section id="gustul-salbaticiei" class="section-wrap">
+  <div class="chapter-watermark" style="color:rgba(0,0,0,0.04)">02</div>
+  <div class="cafea-grid">
+    <div class="cafea-image reveal">
+      <img
+        src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80"
+        alt="Cafea fierbinte în natură dimineața"
+        loading="lazy"
+      >
+    </div>
+    <div class="cafea-text">
+      <div class="tag reveal" style="color:var(--amber)">Setul 2 — Ritualul Dimineții</div>
+      <h2 class="s-title reveal reveal-delay-1">Gustul<br>Sălbăticiei</h2>
+      <p class="para-dark reveal reveal-delay-2">
+        Trezirea la cort vine la pachet cu un frig tăios, dar plăcut. Nimic nu se compară cu momentul în care aprinzi arzătorul portabil, iar zgomotul surd al gazului sparge liniștea absolută a pădurii.
+      </p>
+      <blockquote class="pull-quote reveal reveal-delay-2">
+        Aroma boabelor prăjite amestecată cu mirosul de pământ reavăn și ace de pin — poate cea mai pură formă de meditație.
+      </blockquote>
+      <p class="para-dark reveal reveal-delay-3">
+        Să ții o cană emailată fierbinte între palme, în timp ce privești aburul ridicându-se în lumina dimineții, este poate cea mai pură formă de prezență pe care o poți experimenta în natură.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOC DE TABARA ═══════════════ -->
+<span class="section-divider"></span>
+<section id="focul-de-tabara" class="section-wrap">
+  <div class="foc-bg"></div>
+  <div class="chapter-watermark">03</div>
+  <div class="foc-grid">
+    <div class="foc-text">
+      <div class="tag reveal">Setul 3 — Acustic &amp; Ambient</div>
+      <h2 class="s-title-light reveal reveal-delay-1">Sunetul Focului<br>de Tabără</h2>
+      <p class="para-light reveal reveal-delay-2">
+        Trosnitul uscat al crengilor de pin și dansul hipnotic al flăcărilor induc o stare naturală de transă meditativă și reconectare profundă.
+      </p>
+      <p class="para-light reveal reveal-delay-2">
+        Focul de tabără funcționează ca o adevărată terapie vizuală și auditivă la finalul zilei — o ancoră în prezent, departe de ecrane și notificări.
+      </p>
+      <ul class="feature-list feature-list-light reveal reveal-delay-3">
+        <li>
+          <div class="fi-body">
+            <strong>Terapie Vizuală</strong>
+            Privirea flăcărilor timp de 20 de minute reduce cortizolul și aduce o stare de calm profund.
+          </div>
+        </li>
+        <li>
+          <div class="fi-body">
+            <strong>Conexiune Umană</strong>
+            În jurul focului se petrece adevărata comunicare — fără distractori digitali.
+          </div>
+        </li>
+      </ul>
+      <div class="reveal">
+        <button class="btn btn-amber" onclick="openModal('modal-foc')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.5 6 6 9 6 12a6 6 0 0012 0c0-3-2.5-6-6-10z"/></svg>
+          Cum faci un foc corect
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="foc-image reveal reveal-delay-2">
+      <div class="circle-frame">
+        <img
+          src="https://images.unsplash.com/photo-1537225228614-56cc3556d7ed?auto=format&fit=crop&w=800&q=80"
+          alt="Cort lângă focul de tabără noaptea"
+          loading="lazy"
+        >
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ DETOX DIGITAL ═══════════════ -->
+<span class="section-divider"></span>
+<section id="detox-digital" class="section-wrap">
+  <div class="chapter-watermark">04</div>
+  <div class="detox-grid">
+    <div class="detox-image reveal">
+      <img
+        src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=900&q=80"
+        alt="Cer înstelat deasupra pădurii noaptea"
+        loading="lazy"
+      >
+    </div>
+    <div class="detox-text">
+      <div class="tag reveal">Setul 4 — Mindset &amp; Focus</div>
+      <h2 class="s-title-light reveal reveal-delay-1">Detoxifierea<br>Digitală</h2>
+      <p class="para-light reveal reveal-delay-2">
+        Adevărata libertate începe acolo unde dispare acoperirea rețelei mobile. Într-o eră a hiper-conectivității, a alege să te deconectezi voluntar a devenit un lux suprem.
+      </p>
+
+      <div class="stats-row reveal reveal-delay-2">
+        <div class="stat-block">
+          <span class="stat-number">4.7h</span>
+          <span class="stat-label">ecran / zi în medie</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-number">47min</span>
+          <span class="stat-label">pentru reconcentrare</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-number">94%</span>
+          <span class="stat-label">raportează stres mai mic</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-number">3 zile</span>
+          <span class="stat-label">pentru resetare cognitivă</span>
+        </div>
+      </div>
+
+      <p class="para-light reveal reveal-delay-3">
+        Fără notificări, fără e-mailuri și fără scroll infinit. Singurul "ecran" pe care îl privești este cerul înstelat, iar singurul update vine de la schimbarea vântului sau foșnetul frunzelor.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ AMPRENTA ZERO ═══════════════ -->
+<span class="section-divider"></span>
+<section id="amprenta-zero" class="section-wrap">
+  <div class="chapter-watermark" style="color:rgba(0,0,0,0.03)">05</div>
+  <div class="eco-grid">
+    <div class="eco-text">
+      <div class="tag reveal">Setul 5 — Responsabilitate</div>
+      <h2 class="s-title reveal reveal-delay-1">Amprenta<br>Zero</h2>
+
+      <div class="lnt-badge reveal reveal-delay-2">
+        <strong>Leave No Trace</strong>
+        <span>Principiul de aur al exploratorilor</span>
+      </div>
+
+      <p class="para-dark reveal reveal-delay-2">
+        Nu mergem în natură ca să o consumăm, ci ca să coexistăm cu ea pe durata șederii noastre. Fiecare alegere contează.
+      </p>
+      <ul class="feature-list reveal reveal-delay-3">
+        <li>
+          <div class="fi-body">
+            <strong>Respectul Locului</strong>
+            Preluăm doar fotografii și amintiri, lăsăm în urmă doar urme temporare de pași.
+          </div>
+        </li>
+        <li>
+          <div class="fi-body">
+            <strong>Managementul Deșeurilor</strong>
+            Orice ambalaj sau rest adus în rucsac trebuie să se întoarcă tot în rucsac. Nu ardem plasticul!
+          </div>
+        </li>
+        <li>
+          <div class="fi-body">
+            <strong>Grijă față de Faună</strong>
+            Păstrăm o distanță respectuoasă față de animalele sălbatice și nu le hrănim sub nicio formă.
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="eco-image reveal reveal-delay-1">
+      <img
+        src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
+        alt="Munți și natură curată neîmblânzită"
+        loading="lazy"
+      >
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<span class="section-divider"></span>
+<section id="quiz-section">
+  <div class="quiz-wrap">
+    <div class="quiz-header reveal">
+      <div class="tag" style="justify-content:center;margin-bottom:16px">Test de Cunoștințe</div>
+      <h2 class="s-title-light" style="text-align:center;font-size:clamp(2rem,4vw,3.2rem)">Verifică ce ai<br>învățat</h2>
+    </div>
+
+    <div class="quiz-container reveal reveal-delay-1">
+      <div class="quiz-progress">
+        <div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div>
+      </div>
+
+      <div class="quiz-inner" id="quizInner">
+
+        <!-- Q1 -->
+        <div class="quiz-step active" data-q="1">
+          <div class="q-num">Întrebarea 1 din 3</div>
+          <div class="q-text">Ce oferă "un nivel uriaș de energie de la prima oră" conform secțiunii Adăpostului?</div>
+          <div class="options">
+            <label class="option-label">
+              <input type="radio" name="q1" value="a">
+              <span class="option-indicator">A</span>
+              Alarma telefonului mobil.
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q1" value="b">
+              <span class="option-indicator">B</span>
+              Roua proaspătă și lumina blândă ce pătrunde printre crengi.
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q1" value="c">
+              <span class="option-indicator">C</span>
+              Focul aprins peste noapte.
+            </label>
+          </div>
+          <div class="quiz-footer">
+            <span class="q-counter">01 / 03</span>
+            <button class="btn btn-amber" onclick="nextQuestion(1)">
+              Continuă
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-step" data-q="2">
+          <div class="q-num">Întrebarea 2 din 3</div>
+          <div class="q-text">Ce reprezintă filosofia "Leave No Trace" — Amprenta Zero?</div>
+          <div class="options">
+            <label class="option-label">
+              <input type="radio" name="q2" value="a">
+              <span class="option-indicator">A</span>
+              Preluăm doar amintiri și lăsăm doar urme de pași, fără a afecta natura.
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q2" value="b">
+              <span class="option-indicator">B</span>
+              Să mergi desculț prin pădure.
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q2" value="c">
+              <span class="option-indicator">C</span>
+              Să îngropi deșeurile de plastic lângă cort.
+            </label>
+          </div>
+          <div class="quiz-footer">
+            <span class="q-counter">02 / 03</span>
+            <button class="btn btn-amber" onclick="nextQuestion(2)">
+              Continuă
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-step" data-q="3">
+          <div class="q-num">Întrebarea 3 din 3</div>
+          <div class="q-text">Care este avantajul principal al Detoxifierii Digitale la cort?</div>
+          <div class="options">
+            <label class="option-label">
+              <input type="radio" name="q3" value="a">
+              <span class="option-indicator">A</span>
+              Economisești bateria telefonului pentru poze.
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q3" value="b">
+              <span class="option-indicator">B</span>
+              Scapi de plata abonamentului la internet.
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q3" value="c">
+              <span class="option-indicator">C</span>
+              Repausul cognitiv care permite creierului să-și recupereze concentrarea.
+            </label>
+          </div>
+          <div class="quiz-footer">
+            <span class="q-counter">03 / 03</span>
+            <button class="btn btn-amber" onclick="submitQuiz()">
+              Verifică Scorul
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="quiz-result" id="quizResult">
+          <span class="result-score" id="resultScore">0/3</span>
+          <span class="result-label">Scor Final</span>
+          <div class="result-msg" id="resultMsg"></div>
+          <div class="result-sub" id="resultSub"></div>
+          <button class="btn btn-outline" onclick="resetQuiz()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            Încearcă din nou
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="footer-logo">Libertatea de sub Stele</div>
+  <div class="footer-copy">Proiect Multimedia · 2024</div>
+</footer>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- Modal: Cort -->
+<div class="modal-overlay" id="modal-cort" role="dialog" aria-modal="true" aria-label="Ghid montare cort">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="tag" style="margin-bottom:10px">Ghid Rapid</div>
+        <h2>Montarea Cortului</h2>
+      </div>
+      <button class="close-modal" onclick="closeModal('modal-cort')" aria-label="Închide">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>Pregătirea terenului</strong>
+          <p>Curăță locul de pietre ascuțite și crengi. Întinde folia de sol (groundsheet) bine tensionată.</p>
+        </div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Structura de bază</strong>
+          <p>Asamblează bețele de fibră/aluminiu și trece-le prin mânecile cortului interior.</p>
+        </div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Ancorarea</strong>
+          <p>Tensionează colțurile și înfige cuiele la un unghi de 45° spre exterior pentru maxim stabilitate.</p>
+        </div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <strong>Supratenta</strong>
+          <p>Montează supratenta impermeabilă și întinde toate sforile de ancorare. Verifică tensiunea uniform.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Foc -->
+<div class="modal-overlay" id="modal-foc" role="dialog" aria-modal="true" aria-label="Ghid aprindere foc">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="tag" style="margin-bottom:10px">Ghid Rapid</div>
+        <h2>Aprinderea Focului</h2>
+      </div>
+      <button class="close-modal" onclick="closeModal('modal-foc')" aria-label="Închide">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-step">
+        <div class="step-num">!</div>
+        <div class="step-content">
+          <strong>Regula #1 — Siguranță</strong>
+          <p>Folosește o vatră deja existentă, departe de cort și rădăcini expuse. Verifică interdicțiile locale.</p>
+        </div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>Iasca</strong>
+          <p>Așează la bază iască uscată, coajă de mesteacăn sau hârtie mototolită.</p>
+        </div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Surcele — structura Tipi</strong>
+          <p>Adaugă bețe subțiri cât un creion, aranjate sub formă de cort indian pentru a permite aerul să circule.</p>
+        </div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Combustibil treptat</strong>
+          <p>După ce focul se prinde, adaugă treptat lemne mai groase. Nu sufoca niciodată flacăra!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ AUDIO DOCK ═══════════════ -->
+<div class="audio-dock" id="audioDock">
+  <div class="audio-icon" id="audioToggle" role="button" tabindex="0" aria-label="Pornire/Oprire muzică ambientală" title="Muzică ambientală">
+    <svg id="playIcon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+  </div>
+  <div class="audio-info">
+    <span class="audio-title">Sunet Ambiental</span>
+    <span class="audio-sub">Natură &amp; Pădure</span>
+  </div>
+  <div class="audio-waveform" id="waveform">
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+  </div>
+  <audio id="bgAudio" preload="none" loop>
+    <source src="home.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<script>
+/* ──────────────────────────────────────────────
+   LOADER
+──────────────────────────────────────────────── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 1400);
+});
+
+/* ──────────────────────────────────────────────
+   STARFIELD CANVAS
+──────────────────────────────────────────────── */
+(function () {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  let W, H;
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    const count = Math.floor((W * H) / 3200);
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.85,
+        r: Math.random() * 1.5 + 0.2,
+        alpha: Math.random() * 0.7 + 0.15,
+        speed: Math.random() * 0.3 + 0.05,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    frame += 0.012;
+    stars.forEach(s => {
+      const twinkle = s.alpha + Math.sin(frame * s.speed + s.phase) * 0.25;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245, 240, 220, ${Math.max(0, Math.min(1, twinkle))})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  initStars();
+  draw();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+})();
+
+/* ──────────────────────────────────────────────
+   NAV SCROLL
+──────────────────────────────────────────────── */
+const navbar = document.getElementById('navbar');
+const progressBar = document.getElementById('progressBar');
+
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+
+  // Progress bar
+  const scrolled = window.scrollY;
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrolled / total * 100) + '%';
+
+  // Chapter dots
+  const sections = ['home','adapost','gustul-salbaticiei','focul-de-tabara','detox-digital','amprenta-zero','quiz-section'];
+  const dots = document.querySelectorAll('.chapter-dot');
+  let current = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (window.scrollY >= el.offsetTop - window.innerHeight / 2) current = i;
+  });
+  dots.forEach((d, i) => d.classList.toggle('active', i === current));
+});
+
+// Chapter dot click
+document.querySelectorAll('.chapter-dot').forEach(dot => {
+  dot.addEventListener('click', () => {
+    const target = dot.dataset.target;
+    document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+/* ──────────────────────────────────────────────
+   REVEAL ON SCROLL
+──────────────────────────────────────────────── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ──────────────────────────────────────────────
+   MODALS
+──────────────────────────────────────────────── */
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id));
+  }
+});
+
+/* ──────────────────────────────────────────────
+   QUIZ
+──────────────────────────────────────────────── */
+const answers = { q1: 'b', q2: 'a', q3: 'c' };
+const userAnswers = {};
+let currentQ = 1;
+
+function updateProgress() {
+  const pct = ((currentQ - 1) / 3) * 100;
+  document.getElementById('quizProgressFill').style.width = pct + '%';
+}
+
+function nextQuestion(qNum) {
+  const selected = document.querySelector(`input[name="q${qNum}"]:checked`);
+  if (!selected) {
+    // Shake the button slightly
+    const btn = document.querySelector(`.quiz-step[data-q="${qNum}"] .btn`);
+    btn.style.animation = 'none';
+    btn.style.transform = 'translateX(-4px)';
+    setTimeout(() => btn.style.transform = 'translateX(4px)', 80);
+    setTimeout(() => btn.style.transform = '', 160);
+    return;
+  }
+
+  userAnswers[`q${qNum}`] = selected.value;
+
+  // Hide current, show next
+  document.querySelector(`.quiz-step[data-q="${qNum}"]`).classList.remove('active');
+  currentQ = qNum + 1;
+
+  const nextStep = document.querySelector(`.quiz-step[data-q="${currentQ}"]`);
+  if (nextStep) {
+    nextStep.classList.add('active');
+    updateProgress();
+  }
+}
+
+function submitQuiz() {
+  const selected = document.querySelector('input[name="q3"]:checked');
+  if (!selected) {
+    const btn = document.querySelector('.quiz-step[data-q="3"] .btn');
+    btn.style.transform = 'translateX(-4px)';
+    setTimeout(() => btn.style.transform = 'translateX(4px)', 80);
+    setTimeout(() => btn.style.transform = '', 160);
+    return;
+  }
+  userAnswers['q3'] = selected.value;
+
+  // Highlight correct/wrong
+  Object.keys(answers).forEach(q => {
+    const correct = answers[q];
+    const userAns = userAnswers[q];
+    document.querySelectorAll(`input[name="${q}"]`).forEach(inp => {
+      const label = inp.closest('.option-label');
+      if (inp.value === correct) label.classList.add('correct');
+      else if (inp.value === userAns && userAns !== correct) label.classList.add('wrong');
+    });
+  });
+
+  const score = Object.keys(answers).filter(q => userAnswers[q] === answers[q]).length;
+
+  // Show result after brief delay
+  setTimeout(() => {
+    document.querySelector('.quiz-step[data-q="3"]').classList.remove('active');
+    const result = document.getElementById('quizResult');
+    result.style.display = 'block';
+    document.getElementById('quizProgressFill').style.width = '100%';
+
+    document.getElementById('resultScore').textContent = `${score}/3`;
+
+    const msgs = [
+      { msg: 'Mai ai de explorat!', sub: 'Recitește secțiunile și încearcă din nou — natura are răbdare.' },
+      { msg: 'Aproape explorator!', sub: 'Ești pe drumul cel bun. O ultimă revizuire și vei fi expert.' },
+      { msg: 'Explorator Autentic!', sub: 'Ai înțeles perfect esența vieții în natură. Pădurile te așteaptă!' }
+    ];
+    const m = msgs[score] || msgs[2];
+    document.getElementById('resultMsg').textContent = m.msg;
+    document.getElementById('resultSub').textContent = m.sub;
+  }, 500);
+}
+
+function resetQuiz() {
+  // Reset state
+  currentQ = 1;
+  Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+
+  // Clear radio buttons and label classes
+  document.querySelectorAll('.option-label').forEach(l => {
+    l.classList.remove('correct', 'wrong');
+  });
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+
+  // Hide result, show Q1
+  document.getElementById('quizResult').style.display = 'none';
+  document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
+  document.querySelector('.quiz-step[data-q="1"]').classList.add('active');
+  document.getElementById('quizProgressFill').style.width = '0%';
+}
+
+/* ──────────────────────────────────────────────
+   AUDIO DOCK
+──────────────────────────────────────────────── */
+const audio = document.getElementById('bgAudio');
+const toggle = document.getElementById('audioToggle');
+const playIcon = document.getElementById('playIcon');
+const pauseIcon = document.getElementById('pauseIcon');
+const dock = document.getElementById('audioDock');
+let isPlaying = false;
+let audioCtx = null;
+let ambientGain = null;
+let noiseNode = null;
+let usingWebAudio = false;
+
+function createPinkNoise(ctx) {
+  const len = ctx.sampleRate * 4;
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random()*2-1;
+      b0 = 0.99886*b0 + w*0.0555179;
+      b1 = 0.99332*b1 + w*0.0750759;
+      b2 = 0.96900*b2 + w*0.1538520;
+      b3 = 0.86650*b3 + w*0.3104856;
+      b4 = 0.55000*b4 + w*0.5329522;
+      b5 = -0.7616*b5  - w*0.0168980;
+      d[i] = (b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.12;
+      b6 = w*0.115926;
+    }
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  return src;
+}
+
+function startWebAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    noiseNode = createPinkNoise(audioCtx);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 700;
+    ambientGain = audioCtx.createGain();
+    ambientGain.gain.setValueAtTime(0, audioCtx.currentTime);
+    ambientGain.gain.linearRampToValueAtTime(0.25, audioCtx.currentTime + 1.5);
+    noiseNode.connect(filter);
+    filter.connect(ambientGain);
+    ambientGain.connect(audioCtx.destination);
+    noiseNode.start();
+    usingWebAudio = true;
+    setAudioState(true);
+  } catch(e) {}
+}
+
+function stopWebAudio() {
+  if (ambientGain && audioCtx) {
+    ambientGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.8);
+    setTimeout(() => {
+      try { noiseNode && noiseNode.stop(); } catch(e) {}
+      noiseNode = null;
+    }, 900);
+  }
+  usingWebAudio = false;
+}
+
+function setAudioState(playing) {
+  isPlaying = playing;
+  playIcon.style.display = playing ? 'none' : 'block';
+  pauseIcon.style.display = playing ? 'block' : 'none';
+  dock.classList.toggle('audio-playing', playing);
+}
+
+toggle.addEventListener('click', () => {
+  if (isPlaying) {
+    if (usingWebAudio) { stopWebAudio(); setAudioState(false); }
+    else { audio.pause(); }
+  } else {
+    audio.play().then(() => {
+      setAudioState(true);
+    }).catch(() => {
+      startWebAudio();
+    });
+  }
+});
+
+toggle.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') toggle.click();
+});
+
+audio.addEventListener('pause', () => { if (!usingWebAudio) setAudioState(false); });
+audio.addEventListener('play', () => setAudioState(true));
+</script>
+</body>
+</html>
